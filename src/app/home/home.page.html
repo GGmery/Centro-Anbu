@@ -1,0 +1,176 @@
+<ion-header class="anbu-header" [translucent]="true">
+  <ion-toolbar class="anbu-toolbar">
+    <ion-title class="anbu-header-title">
+      CENTRAL DE INTELIGENCIA Y SUMINISTROS ANBU
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" style="--background: #090611;">
+  <div class="anbu-page-container">
+    
+    <!-- Reactively displays KPIs and Chart.js graphics -->
+    <app-dashboard></app-dashboard>
+
+    <!-- Main Inventory Card -->
+    <div class="inventory-card">
+      <h2>CONTROLES DE SUMINISTROS E INVENTARIO</h2>
+
+      <!-- Controls & Filters Action Bar -->
+      <div class="controls-bar">
+        <div class="left-controls">
+          <!-- Text Search box -->
+          <div class="search-box">
+            <ion-icon name="search-outline"></ion-icon>
+            <input 
+              type="text" 
+              placeholder="Buscar por ID, material o categoría..." 
+              [value]="searchQuery()"
+              (input)="onSearchInput($event)"
+            />
+          </div>
+
+          <!-- Range Slider Filters -->
+          <div class="slider-group">
+            <div class="slider-wrapper">
+              <label>STOCK MÍNIMO: {{ minStock() }}</label>
+              <input 
+                type="range" 
+                min="0" 
+                max="200" 
+                step="5"
+                [value]="minStock()" 
+                (input)="onStockSlider($event)"
+              />
+            </div>
+            
+            <div class="slider-wrapper">
+              <label>PRECIO MÁXIMO: {{ maxPrice() }}€</label>
+              <input 
+                type="range" 
+                min="0" 
+                max="600" 
+                step="25"
+                [value]="maxPrice()" 
+                (input)="onPriceSlider($event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Export & Add Buttons -->
+        <div class="buttons-group">
+          <button class="btn-anbu btn-nuevo" (click)="openAddModal()">
+            <ion-icon name="add-outline"></ion-icon> NUEVO ACTIVO
+          </button>
+          <button class="btn-anbu btn-excel" (click)="exportarExcel()">
+            EXCEL
+          </button>
+          <button class="btn-anbu btn-pdf" (click)="exportarPDF()">
+            PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Inventory Data Table -->
+      <div class="table-responsive">
+        <div class="anbu-table">
+          <!-- Grid Header -->
+          <div class="table-header-row">
+            <div class="header-cell" (click)="setSort('id')">
+              ID
+              <ion-icon *ngIf="sortField() === 'id'" [name]="sortDirection() === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+            </div>
+            <div class="header-cell" (click)="setSort('nombre')">
+              MATERIAL/ACTIVO
+              <ion-icon *ngIf="sortField() === 'nombre'" [name]="sortDirection() === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+            </div>
+            <div class="header-cell" (click)="setSort('categoria')">
+              CATEGORÍA
+              <ion-icon *ngIf="sortField() === 'categoria'" [name]="sortDirection() === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+            </div>
+            <div class="header-cell" (click)="setSort('stock')">
+              STOCK
+              <ion-icon *ngIf="sortField() === 'stock'" [name]="sortDirection() === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+            </div>
+            <div class="header-cell" (click)="setSort('precioUnitario')">
+              PRECIO
+              <ion-icon *ngIf="sortField() === 'precioUnitario'" [name]="sortDirection() === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+            </div>
+            <div class="header-cell" (click)="setSort('rangoRequerido')">
+              RANGO
+              <ion-icon *ngIf="sortField() === 'rangoRequerido'" [name]="sortDirection() === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+            </div>
+            <div class="header-cell non-sortable">ACCIONES</div>
+          </div>
+
+          <!-- Grid Rows -->
+          <div class="table-rows-container" *ngIf="paginatedList().length > 0; else emptyState">
+            <div 
+              class="table-row-card" 
+              *ngFor="let item of paginatedList(); trackBy: trackById"
+              [class.stock-critico]="item.stock < 10"
+            >
+              <div class="cell-id">{{ item.id }}</div>
+              <div class="cell-name">{{ item.nombre }}</div>
+              <div class="cell-category">{{ item.categoria }}</div>
+              <div class="cell-stock">
+                {{ item.stock }}
+                <span style="font-size: 0.65rem; font-weight: 800; margin-left: 0.2rem;" *ngIf="item.stock < 10">⚠️ CRÍTICO</span>
+              </div>
+              <div class="cell-price">{{ item.precioUnitario }}€</div>
+              <div class="cell-range">
+                <span class="badge" [ngClass]="'badge-' + item.rangoRequerido.toLowerCase()">
+                  {{ item.rangoRequerido }}
+                </span>
+              </div>
+              <div class="cell-actions">
+                <button class="btn-icon btn-edit" title="Editar Activo" (click)="openEditModal(item)">
+                  <ion-icon name="pencil-outline"></ion-icon>
+                </button>
+                <button class="btn-icon btn-delete" title="Eliminar Activo" (click)="deleteItem(item.id, item.nombre)">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State template -->
+          <ng-template #emptyState>
+            <div class="empty-state">
+              <ion-icon name="funnel-outline"></ion-icon>
+              <p>No se encontraron activos ninja que coincidan con los filtros aplicados.</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Custom Table Pagination -->
+      <div class="pagination-row" *ngIf="filteredCount() > 0">
+        <div class="pagination-info">
+          Mostrando del {{ (currentPage() - 1) * itemsPerPage() + 1 }} al 
+          {{ Math.min(currentPage() * itemsPerPage(), filteredCount()) }} de {{ filteredCount() }} activos
+        </div>
+        
+        <div class="pagination-controls">
+          <button 
+            class="btn-page" 
+            [disabled]="currentPage() === 1" 
+            (click)="prevPage()"
+          >
+            ANTERIOR
+          </button>
+          <span class="page-number">{{ currentPage() }} / {{ totalPages() }}</span>
+          <button 
+            class="btn-page" 
+            [disabled]="currentPage() === totalPages() || totalPages() === 0" 
+            (click)="nextPage()"
+          >
+            SIGUIENTE
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</ion-content>

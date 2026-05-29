@@ -1,0 +1,135 @@
+/* Import modern font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* Override Ionic variable defaults globally for a Purple Theme */
+:root {
+  --ion-font-family: 'Montserrat', sans-serif;
+  --ion-background-color: #090611;
+  --ion-text-color: #ffffff;
+  
+  --ion-color-primary: #a855f7;
+  --ion-color-primary-rgb: 168, 85, 247;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #9333ea;
+  --ion-color-primary-tint: #c084fc;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background-color: #090611;
+  color: #ffffff;
+}
+
+* {
+  font-family: 'Montserrat', sans-serif;
+  box-sizing: border-box;
+}
+
+/* Scrollbar customizations */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090611;
+}
+::-webkit-scrollbar-thumb {
+  background: #19122b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a855f7;
+}
+
+/* Global table designs and badges */
+.badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.badge-genin {
+  border: 1px solid #10b981;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.05);
+  box-shadow: 0 0 5px rgba(16, 185, 129, 0.1);
+}
+
+.badge-chunin {
+  border: 1px solid #f59e0b;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.05);
+  box-shadow: 0 0 5px rgba(245, 158, 11, 0.1);
+}
+
+.badge-jonin {
+  border: 1px solid #c084fc;
+  color: #c084fc;
+  background: rgba(192, 132, 252, 0.05);
+  box-shadow: 0 0 5px rgba(192, 132, 252, 0.1);
+}
+
+.badge-anbu {
+  border: 1px solid #a855f7;
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.05);
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.2);
+}
+
+/* Global button layouts */
+.btn-icon {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.btn-icon:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.btn-edit {
+  color: #c084fc;
+}
+.btn-delete {
+  color: #ef4444;
+}
+
+/* Animations */
+@keyframes criticalPulse {
+  0% {
+    box-shadow: inset 4px 0 0 #ef4444, 0 0 0 rgba(239, 68, 68, 0);
+  }
+  50% {
+    box-shadow: inset 4px 0 0 #ef4444, 0 0 10px rgba(239, 68, 68, 0.15);
+  }
+  100% {
+    box-shadow: inset 4px 0 0 #ef4444, 0 0 0 rgba(239, 68, 68, 0);
+  }
+}

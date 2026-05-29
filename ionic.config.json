@@ -1,0 +1,7 @@
+{
+  "name": "temp-di",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
